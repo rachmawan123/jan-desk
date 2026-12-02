@@ -1,0 +1,35 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt pyinstaller
+      - name: Build
+        run: pyinstaller --noconfirm --windowed --name JanDesk --collect-all rapidocr_onnxruntime --collect-all onnxruntime app.py
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: Jan Desk 0.1.0
+          body: |
+            Windows overlay for Hololive Mahjong.
+            1. Download JanDesk.exe (Windows may warn because the file is not signed — More info, then Run anyway).
+            2. Open the game in windowed mode.
+            3. Pick area, drag across the table, then Watch.
+            Known mahjong words are covered with the table term (カン becomes Kan). Other text is left alone.
+          files: dist/JanDesk.exe
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
